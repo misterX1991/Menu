@@ -55,6 +55,20 @@ h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
 .wt{font:500 14px Manrope;color:var(--mut);white-space:nowrap}
 .row.long{grid-template-columns:1fr auto}
 .row.long .dots{display:none}
+.lunch{text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.lunch:first-of-type{border-top:0;padding-top:0;margin-top:6px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lh b{font:600 19px Manrope,sans-serif;color:var(--gold2)}
+.lh strong{font:600 24px Manrope,sans-serif;color:#fff;white-space:nowrap}
+.lc{font:400 13px Manrope;color:var(--mut);margin:2px 0 8px}
+.lg{display:grid;grid-template-columns:78px 1fr;gap:3px 10px;font:500 15px/1.35 Manrope;color:var(--ivory)}
+.lg dt{color:var(--gold);font-weight:600}
+.lg dd{margin:0}
+.row{display:flex;align-items:baseline;gap:8px}
+.nm{flex:0 1 auto;min-width:0}
+.dots{flex:1 1 16px}
+.pr{flex:none}
+.upd{font:400 12px Manrope;color:var(--mut);margin-top:8px;opacity:.8}
 footer{text-align:center;margin-top:30px}
 footer .t{font:500 italic 28px "Cormorant Garamond",serif;color:var(--gold2)}
 footer .s{font:400 13px Manrope;color:var(--mut);margin-top:6px}
@@ -72,23 +86,70 @@ footer .s{font:400 13px Manrope;color:var(--mut);margin-top:6px}
   <div class="date" id="date"></div>
   <div class="orn"><i></i><b></b><i></i></div>
 </header>
-<div class="biz">
-  <h2>Бизнес-ланч</h2>
-  <div class="bizrow"><div>№ 1<strong>380 ₽</strong></div><i></i><div>№ 2<strong>450 ₽</strong></div></div>
-  <p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p>
-</div>
+<div class="biz" id="biz"></div>
 <div id="menu"></div>
 <footer><div class="t">Приятного аппетита</div><div class="s">Выход указан на одну порцию</div></footer>
 </div>
 </div>
 <script src="menu.js"></script>
 <script>
-const DATE=window.MENU.date, M=window.MENU.sections;
-document.getElementById("date").textContent=DATE;
-document.getElementById("menu").innerHTML=M.map(([t,items])=>`<section><h3>${t}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${n}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${p} ₽</span>`}</div><div class="sub"><span class="ds">${d}</span><span class="wt">${w}</span></div></div>`).join("")}</section>`).join("");
-// background: faint helicopter line art + helipad rings
-const WR=document.getElementById("wrap"), H=WR.scrollHeight, W=WR.clientWidth, s=document.getElementById("bgart");
-s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.setAttribute("height",H);
+// Ссылка на опубликованную вкладку «Сайт» (CSV). Меню берётся из таблицы кухни автоматически.
+const CSV_URL = "";
+const DESC = {
+ "Салат «Витаминный»":"Хрустящие свежие овощи","Сельдь под шубой":"Классика под слоем свёклы и овощей",
+ "Салат из свёклы с чесноком и майонезом":"Сладкая свёкла с пикантным чесноком","Битые огурцы с укропом и чесноком":"Свежие огурцы, укроп, чеснок",
+ "Салат с курицей, пекинской капустой и кукурузой":"Курица, пекинская капуста, кукуруза","Салат с ветчиной, сладким перцем и сыром":"Ветчина, сладкий перец, сыр",
+ "Салат «Оливье» (с ветчиной)":"Классический, с ветчиной","Салат с бужениной":"Нежная буженина и овощи","Салат из морской капусты":"Морская капуста с овощами",
+ "Морковь с кальмаром по-корейски":"Пикантная морковь и кальмар","Салат с крабовыми палочками":"Крабовые палочки, кукуруза, яйцо",
+ "Салат с тыквой и медово-горчичной заправкой":"Тыква с медово-горчичной заправкой","Салат «Цезарь» с курицей":"Курица, салат, сухарики, соус «Цезарь»",
+ "Салат «Греческий»":"Овощи, оливки и сыр фета","Винегрет":"Классика из свёклы и овощей","Салат «Мимоза»":"Нежный слоёный рыбный салат",
+ "Суп куриный":"Наваристый, ароматный, как дома","Щи зелёные из шпината с яйцом":"Шпинат, щавель и яйцо","Кукурузный крем-суп":"Нежный сливочный суп из кукурузы",
+ "Грибной суп-пюре":"Сливочный суп из грибов","Солянка мясная":"Наваристая, с копчёностями и лимоном","Рассольник с говядиной":"С говядиной и солёными огурцами",
+ "Уха":"Рыбный суп по-домашнему","Борщ с говядиной + гренка со смальцем":"Наваристый борщ, гренка со смальцем",
+ "Лапша удон с курицей":"Пшеничная лапша с курицей","Люля-кебаб из свинины":"Сочный, пряный, с румяной корочкой","Курица отварная с овощами":"Нежная курица с овощами",
+ "Бедро куриное с кунжутом":"Сочное бедро в золотистом кунжуте","Митболы из говядины в брусничном соусе":"Говяжьи фрикадельки, кисло-сладкая брусника",
+ "Свиной рулет с грибами":"Нежная свинина с грибной начинкой","Мусака":"Запечённые баклажаны и мясной фарш","Судак жареный":"Белая рыба с хрустящей корочкой",
+ "Треска, запечённая с цветной капустой":"Запечённая треска, цветная капуста","Печень куриная, жаренная с овощами":"Мягкая печень, обжаренная с овощами",
+ "Куриное филе, запечённое с грибами в сметано-сырном соусе":"Под грибами и сметанно-сырным соусом","Курица в соусе терияки":"В сладко-солёном соусе терияки",
+ "Шашлычок куриный с перцем":"Сочная курица с перцем","Говядина в сливочно-грибном соусе":"Нежная говядина в грибном соусе","Гуляш из свинины":"Тушёная свинина в густом соусе",
+ "Рулетики из свинины":"Нежные свиные рулетики","Котлета домашняя":"Сочная, как у мамы","Макароны по-флотски":"Макароны с мясным фаршем",
+ "Треска жареная":"Нежная рыба в золотистой корочке","Печень по-строгановски":"Печень в сметанном соусе",
+ "Гречка отварная":"Рассыпчатая и ароматная","Рис отварной":"Мягкий рассыпчатый рис","Макароны с пассеровкой":"С обжаренным луком и морковью",
+ "Картофель отварной с укропом и маслом":"С укропом и сливочным маслом","Овощи на пару":"Лёгкий овощной гарнир","Картофельное пюре со сливочным маслом":"Нежное, на сливочном масле"
+};
+const DAYS={"Пн":"Понедельник","Вт":"Вторник","Ср":"Среда","Чт":"Четверг","Пт":"Пятница"};
+const MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function parseCSV(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=""}else if(c=='\n'){r.push(f);R.push(r);r=[];f=""}else if(c!='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+function fromCSV(rows){
+  const dateStr=(rows[0]||[])[1]||"", day=((rows[1]||[])[1]||"").trim(), lunchDay=((rows[2]||[])[1]||"").trim();
+  const order=[],by={};
+  for(const r of rows.slice(5)){const [sec,n,w,p]=r;if(!sec||!n||!n.trim())continue;if(!by[sec]){by[sec]=[];order.push(sec)}by[sec].push([n.trim(),w,p&&p.trim()?p.trim():null,DESC[n.trim()]||""])}
+  const lunches=[];let cur=null;
+  for(const r of rows.slice(5)){const F=(r[5]||"").trim(),G=(r[6]||"").trim(),H=(r[7]||"").trim();if(!F)continue;
+    if(/^Бизнес-ланч/.test(F)){cur={title:F.split("·")[0].trim(),comp:(F.split("·")[1]||"").trim(),price:H,parts:{}};lunches.push(cur)}
+    else if(F!=="Раздел"&&cur&&G){(cur.parts[F]=cur.parts[F]||[]).push(G)}}
+  const m=dateStr.match(/(\d+)\.(\d+)\.(\d+)/);
+  const label=(DAYS[day]||"")+(m?`, ${+m[1]} ${MONTHS[+m[2]-1]}`:"");
+  return {label,sections:order.map(s=>[s,by[s]]),lunches,lunchOk:lunchDay&&lunchDay===day};
+}
+function render(D){
+  document.getElementById("date").textContent=D.label||"";
+  const L=D.lunches&&D.lunches.length?D.lunches:[{title:"Бизнес-ланч 1",price:"380 ₽",parts:{}},{title:"Бизнес-ланч 2",price:"450 ₽",parts:{}}];
+  const ok=D.lunchOk&&L.some(l=>Object.keys(l.parts).length);
+  document.getElementById("biz").innerHTML=`<h2>Бизнес-ланч</h2>`+(ok
+    ? L.map(l=>`<div class="lunch"><div class="lh"><b>${esc(l.title.replace("Бизнес-ланч","№"))}</b><strong>${esc(l.price)}</strong></div><div class="lc">${esc(l.comp)}</div><dl class="lg">${Object.entries(l.parts).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(" · ")}</dd>`).join("")}</dl></div>`).join("")
+    : `<div class="bizrow">${L.slice(0,2).map((l,i)=>`<div>№ ${i+1}<strong>${esc(l.price)}</strong></div>`).join("<i></i>")}</div><p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p>`);
+  document.getElementById("menu").innerHTML=D.sections.map(([t,items])=>`<section><h3>${esc(t)}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${esc(n)}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${esc(p)} ₽</span>`}</div><div class="sub"><span class="ds">${esc(d)}</span><span class="wt">${esc(w)}</span></div></div>`).join("")}</section>`).join("");
+  drawBg();
+}
+function fallback(){return {label:window.MENU.date,sections:window.MENU.sections,lunches:[],lunchOk:false}}
+async function load(){
+  let cached=null;try{cached=localStorage.getItem("heliMenuCSV")}catch(e){}
+  if(cached){try{render(fromCSV(parseCSV(cached)))}catch(e){render(fallback())}}else render(fallback());
+  if(!CSV_URL)return;
+  try{const r=await fetch(CSV_URL+(CSV_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const t=await r.text();const D=fromCSV(parseCSV(t));if(D.sections.length){render(D);try{localStorage.setItem("heliMenuCSV",t)}catch(e){}}}catch(e){}
+}
 const heli=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#c8a35a" stroke-width="${1.6/k}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round">
  <path d="M-120 0 C-120 -38 -80 -60 -20 -60 L40 -60 C70 -60 90 -45 95 -20 L100 0 C100 22 70 34 30 34 L-60 34 C-100 34 -120 22 -120 0Z"/>
  <path d="M-110 -6 C-108 -34 -78 -50 -40 -50 L-40 -6 Z"/>
@@ -97,11 +158,18 @@ const heli=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="non
  <path d="M10 -60 L10 -78 M-230 -82 L250 -82"/>
  <path d="M-90 34 L-96 58 M40 34 L46 58 M-140 58 L80 58 C92 58 98 54 100 48"/>
 </g>`;
+function drawBg(){
+// background: faint helicopter line art + helipad rings
+const WR=document.getElementById("wrap"), H=WR.scrollHeight, W=WR.clientWidth, s=document.getElementById("bgart");
+s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.setAttribute("height",H);
+
 let g=`<rect width="${W}" height="${H}" fill="#121820"/>`;
 g+=`<radialGradient id="glow" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#22303d"/><stop offset="1" stop-color="#121820" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H*0.5}" fill="url(#glow)"/>`;
 g+=heli(150,H*0.56,0.8,.07)+heli(390,H*0.86,0.55,.08);
 for(const [cx,cy,r] of [[W/2,H*0.36,230],[W/2,H*0.36,190]]) g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c8a35a" stroke-opacity=".05" stroke-width="10"/>`;
 s.innerHTML=g;
+}
 document.getElementById("emb").innerHTML=heli(112,70,0.4,1)+`<ellipse cx="130" cy="138" rx="96" ry="16" fill="none" stroke="#c8a35a" stroke-width="1.6"/><ellipse cx="130" cy="138" rx="78" ry="11" fill="none" stroke="#c8a35a" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="130" y="144" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="18" fill="#e2c88f" transform="translate(130 141) scale(1 .6) translate(-130 -141)">H</text>`;
+load();
 </script>
 </body></html>
