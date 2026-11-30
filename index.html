@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Хели-Драйв — меню обеда</title>
+<meta name="theme-color" content="#121820">
+<link rel="stylesheet" href="fonts/cormorant-garamond/500.css">
+<link rel="stylesheet" href="fonts/cormorant-garamond/600.css">
+<link rel="stylesheet" href="fonts/cormorant-garamond/700.css">
+<link rel="stylesheet" href="fonts/cormorant-garamond/500-italic.css">
+<link rel="stylesheet" href="fonts/manrope/400.css">
+<link rel="stylesheet" href="fonts/manrope/500.css">
+<link rel="stylesheet" href="fonts/manrope/600.css">
+<style>
+:root{--bg:#121820;--bg2:#18202a;--gold:#c8a35a;--gold2:#e2c88f;--ivory:#f2ece0;--mut:#a59f94;--line:rgba(200,163,90,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+.wrap{position:relative;max-width:540px;margin:0 auto;overflow:hidden}
+body{color:var(--ivory);font:400 17px/1.45 Manrope,sans-serif;-webkit-text-size-adjust:100%}
+.bgart{position:absolute;inset:0;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;padding:calc(46px + env(safe-area-inset-top,0px)) max(30px,env(safe-area-inset-right,0px)) 40px max(30px,env(safe-area-inset-left,0px))}
+@media(max-width:400px){.page{padding-left:24px;padding-right:24px}.nm{font-size:17px!important}h1{font-size:50px!important}}
+.frame{position:absolute;inset:14px;border:1px solid var(--line);z-index:1;pointer-events:none}
+.frame::after{content:"";position:absolute;inset:5px;border:1px solid rgba(200,163,90,.14)}
+header{text-align:center;padding-bottom:6px}
+.pad{width:250px;height:154px;margin:0 auto 8px;display:block}
+.cafe{font:500 15px Manrope,sans-serif;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+h1{font:700 58px/1 "Cormorant Garamond",serif;color:var(--ivory);margin:8px 0 4px;letter-spacing:.01em}
+.meal{font:500 italic 26px "Cormorant Garamond",serif;color:var(--gold2)}
+.date{font:500 15px Manrope,sans-serif;color:var(--mut);margin-top:4px}
+.orn{display:flex;align-items:center;gap:12px;margin:22px auto 6px;width:300px}
+.orn i{flex:1;height:1px;background:var(--line)}
+.orn b{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold)}
+.biz{margin:26px 0 8px;border:1px solid var(--line);background:rgba(200,163,90,.06);padding:18px 20px 16px;text-align:center}
+.biz h2{font:600 27px "Cormorant Garamond",serif;color:var(--gold2);margin-bottom:10px}
+.bizrow{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center}
+.bizrow i{height:44px;background:var(--line)}
+.bizrow div{font:500 16px Manrope;color:var(--mut)}
+.bizrow strong{display:block;font:600 27px Manrope,sans-serif;margin-top:4px;color:#ffffff}
+.biz p{font:400 14px Manrope;color:var(--mut);margin-top:10px}
+section{margin-top:30px}
+h3{display:flex;align-items:center;gap:14px;font:600 30px "Cormorant Garamond",serif;color:var(--gold);margin-bottom:6px}
+h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.it{padding:12px 0 11px;border-bottom:1px solid rgba(242,236,224,.07)}
+.it:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:8px}
+.nm{font:600 19px/1.3 Manrope,sans-serif;color:var(--ivory)}
+.dots{border-bottom:1px dotted rgba(200,163,90,.45);transform:translateY(-5px);min-width:16px}
+.pr{font:600 21px/1 Manrope,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums lining-nums;color:#ffffff;white-space:nowrap;min-width:72px;text-align:right}
+.pr.q{font:500 italic 19px "Cormorant Garamond",serif;color:var(--mut)}
+.sub{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:3px}
+.ds{font:500 italic 18px/1.3 "Cormorant Garamond",serif;color:#c9c2b5}
+.wt{font:500 14px Manrope;color:var(--mut);white-space:nowrap}
+.row.long{grid-template-columns:1fr auto}
+.row.long .dots{display:none}
+footer{text-align:center;margin-top:30px}
+footer .t{font:500 italic 28px "Cormorant Garamond",serif;color:var(--gold2)}
+footer .s{font:400 13px Manrope;color:var(--mut);margin-top:6px}
+</style></head>
+<body>
+<div class="wrap" id="wrap">
+<svg class="bgart" id="bgart" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="frame"></div>
+<div class="page">
+<header>
+  <svg class="pad" id="emb" viewBox="0 0 260 160" aria-hidden="true"></svg>
+  <div class="cafe">Кафе</div>
+  <h1>Хели-Драйв</h1>
+  <div class="meal">Меню обеда</div>
+  <div class="date" id="date"></div>
+  <div class="orn"><i></i><b></b><i></i></div>
+</header>
+<div class="biz">
+  <h2>Бизнес-ланч</h2>
+  <div class="bizrow"><div>№ 1<strong>380 ₽</strong></div><i></i><div>№ 2<strong>450 ₽</strong></div></div>
+  <p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p>
+</div>
+<div id="menu"></div>
+<footer><div class="t">Приятного аппетита</div><div class="s">Выход указан на одну порцию</div></footer>
+</div>
+</div>
+<script src="menu.js"></script>
+<script>
+const DATE=window.MENU.date, M=window.MENU.sections;
+document.getElementById("date").textContent=DATE;
+document.getElementById("menu").innerHTML=M.map(([t,items])=>`<section><h3>${t}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${n}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${p} ₽</span>`}</div><div class="sub"><span class="ds">${d}</span><span class="wt">${w}</span></div></div>`).join("")}</section>`).join("");
+// background: faint helicopter line art + helipad rings
+const WR=document.getElementById("wrap"), H=WR.scrollHeight, W=WR.clientWidth, s=document.getElementById("bgart");
+s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("width",W);s.setAttribute("height",H);
+const heli=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="#c8a35a" stroke-width="${1.6/k}" opacity="${o}" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-120 0 C-120 -38 -80 -60 -20 -60 L40 -60 C70 -60 90 -45 95 -20 L100 0 C100 22 70 34 30 34 L-60 34 C-100 34 -120 22 -120 0Z"/>
+ <path d="M-110 -6 C-108 -34 -78 -50 -40 -50 L-40 -6 Z"/>
+ <path d="M95 -18 L270 -12 L270 4 L98 10"/>
+ <circle cx="282" cy="-6" r="26"/><path d="M282 -32 L282 20 M256 -6 L308 -6"/>
+ <path d="M10 -60 L10 -78 M-230 -82 L250 -82"/>
+ <path d="M-90 34 L-96 58 M40 34 L46 58 M-140 58 L80 58 C92 58 98 54 100 48"/>
+</g>`;
+let g=`<rect width="${W}" height="${H}" fill="#121820"/>`;
+g+=`<radialGradient id="glow" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#22303d"/><stop offset="1" stop-color="#121820" stop-opacity="0"/></radialGradient><rect width="${W}" height="${H*0.5}" fill="url(#glow)"/>`;
+g+=heli(150,H*0.56,0.8,.07)+heli(390,H*0.86,0.55,.08);
+for(const [cx,cy,r] of [[W/2,H*0.36,230],[W/2,H*0.36,190]]) g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c8a35a" stroke-opacity=".05" stroke-width="10"/>`;
+s.innerHTML=g;
+document.getElementById("emb").innerHTML=heli(112,70,0.4,1)+`<ellipse cx="130" cy="138" rx="96" ry="16" fill="none" stroke="#c8a35a" stroke-width="1.6"/><ellipse cx="130" cy="138" rx="78" ry="11" fill="none" stroke="#c8a35a" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="130" y="144" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="18" fill="#e2c88f" transform="translate(130 141) scale(1 .6) translate(-130 -141)">H</text>`;
+</script>
+</body></html>
