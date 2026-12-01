@@ -33,13 +33,6 @@ h1{font:700 58px/1 "Cormorant Garamond",serif;color:var(--ivory);margin:8px 0 4p
 .orn{display:flex;align-items:center;gap:12px;margin:22px auto 6px;width:300px}
 .orn i{flex:1;height:1px;background:var(--line)}
 .orn b{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold)}
-.biz{margin:26px 0 8px;border:1px solid var(--line);background:rgba(200,163,90,.06);padding:18px 20px 16px;text-align:center}
-.biz h2{font:600 27px "Cormorant Garamond",serif;color:var(--gold2);margin-bottom:10px}
-.bizrow{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center}
-.bizrow i{height:44px;background:var(--line)}
-.bizrow div{font:500 16px Manrope;color:var(--mut)}
-.bizrow strong{display:block;font:600 27px Manrope,sans-serif;margin-top:4px;color:#ffffff}
-.biz p{font:400 14px Manrope;color:var(--mut);margin-top:10px}
 section{margin-top:30px}
 h3{display:flex;align-items:center;gap:14px;font:600 30px "Cormorant Garamond",serif;color:var(--gold);margin-bottom:6px}
 h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -55,21 +48,29 @@ h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
 .wt{font:500 14px Manrope;color:var(--mut);white-space:nowrap}
 .row.long{grid-template-columns:1fr auto}
 .row.long .dots{display:none}
-.lunch{text-align:left;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.lunch:first-of-type{border-top:0;padding-top:0;margin-top:6px}
-.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.lh b{font:600 19px Manrope,sans-serif;color:var(--gold2)}
-.lh strong{font:600 24px Manrope,sans-serif;color:#fff;white-space:nowrap}
-.lc{font:400 13px Manrope;color:var(--mut);margin:2px 0 8px}
-.lg{display:grid;grid-template-columns:78px 1fr;gap:3px 10px;font:500 15px/1.35 Manrope;color:var(--ivory)}
-.lg dt{color:var(--gold);font-weight:600}
-.lg dd{margin:0}
 .row{display:flex;align-items:baseline;gap:8px}
 .nm{flex:0 1 auto;min-width:0}
 .dots{flex:1 1 16px}
 .pr{flex:none}
-.lunch.fx{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .upd{font:400 12px Manrope;color:var(--mut);margin-top:8px;opacity:.8}
+.biz{margin:32px 0 4px}
+.biz>h3{margin-bottom:2px}
+.bsub{text-align:center;font:400 14px Manrope;color:var(--mut);margin-bottom:4px}
+.bl{margin-top:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(200,163,90,.11),rgba(200,163,90,.03) 60%);position:relative}
+.bl::before{content:"";position:absolute;inset:4px;border:1px solid rgba(200,163,90,.12);pointer-events:none}
+.blh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+.bln{display:block;font:600 11px Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.blh b{font:600 24px/1 Manrope,sans-serif;color:var(--gold2)}
+.blh strong{font:600 28px/1 Manrope,sans-serif;color:#fff;white-space:nowrap;border:1px solid var(--line);padding:8px 12px;background:rgba(18,24,32,.6)}
+.blc{padding:12px 20px 0;font:500 13px Manrope;color:var(--mut)}
+.blb{padding:4px 20px 14px}
+.blg{padding:11px 0 10px;border-bottom:1px dashed rgba(242,236,224,.1)}
+.blg:last-child{border-bottom:0}
+.blg span{display:block;font:600 11px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.blg ul{list-style:none;margin:0;padding:0}
+.blg li{position:relative;padding-left:16px;font:500 16px/1.5 Manrope,sans-serif;color:var(--ivory)}
+.blg li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;transform:rotate(45deg);border:1px solid var(--gold)}
+.blq{padding:12px 20px 2px;font:500 italic 18px/1.35 "Cormorant Garamond",serif;color:#c9c2b5}
 footer{text-align:center;margin-top:30px}
 footer .t{font:500 italic 28px "Cormorant Garamond",serif;color:var(--gold2)}
 footer .s{font:400 13px Manrope;color:var(--mut);margin-top:6px}
@@ -145,9 +146,11 @@ function render(D){
     return {...l,parts,comp:(l.comp||"").replace(/\d+\s*гарнир\S*/,FIXED_SIDES_2.length+" гарниров")};
   });
   const ok=D.lunchOk&&L.some(l=>Object.keys(l.parts).length);
-  document.getElementById("biz").innerHTML=`<h2>Бизнес-ланч</h2>`+(ok
-    ? L.map(l=>`<div class="lunch"><div class="lh"><b>${esc(l.title.replace("Бизнес-ланч","№"))}</b><strong>${esc(l.price)}</strong></div><div class="lc">${esc(l.comp)}</div><dl class="lg">${Object.entries(l.parts).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(v===FIXED_SIDES_2?"<br>":" · ")}</dd>`).join("")}</dl></div>`).join("")
-    : `<div class="bizrow">${L.slice(0,2).map((l,i)=>`<div>№ ${i+1}<strong>${esc(l.price)}</strong></div>`).join("<i></i>")}</div><p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p><div class="lunch fx"><div class="lh"><b>№ 2 — гарнир на выбор</b></div><dl class="lg"><dt>Гарнир</dt><dd>${FIXED_SIDES_2.map(esc).join("<br>")}</dd></dl></div>`);
+  const PL={"Салат":"Салаты","Суп":"Супы","Горячее":"Горячее","Гарнир":"Гарниры"};
+  const card=(l,i)=>{const n2=isLunch2(l);const parts=ok?l.parts:(n2?{"Гарнир":FIXED_SIDES_2}:{});
+    const groups=Object.entries(parts).map(([k,v])=>`<div class="blg"><span>${esc(v.length>1?(PL[k]||k):k)}</span><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    return `<div class="bl"><div class="blh"><div><span class="bln">Бизнес-ланч</span><b>№ ${i+1}</b></div><strong>${esc(l.price)}</strong></div>${ok&&l.comp?`<div class="blc">${esc(l.comp)}</div>`:""}${ok?"":`<div class="blq">${n2?"Салаты, супы и горячее уточняйте на кассе":"Состав уточняйте на кассе"}</div>`}${groups?`<div class="blb">${groups}</div>`:`<div class="blb"></div>`}</div>`;};
+  document.getElementById("biz").innerHTML=`<h3>Бизнес-ланч</h3><div class="bsub">Салат, суп, горячее и гарнир на выбор</div>`+L.slice(0,2).map(card).join("");
   document.getElementById("menu").innerHTML=D.sections.map(([t,items])=>`<section><h3>${esc(t)}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${esc(n)}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${esc(p)} ₽</span>`}</div><div class="sub"><span class="ds">${esc(d)}</span><span class="wt">${esc(w)}</span></div></div>`).join("")}</section>`).join("");
   drawBg();
 }
