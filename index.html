@@ -68,6 +68,7 @@ h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
 .nm{flex:0 1 auto;min-width:0}
 .dots{flex:1 1 16px}
 .pr{flex:none}
+.lunch.fx{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .upd{font:400 12px Manrope;color:var(--mut);margin-top:8px;opacity:.8}
 footer{text-align:center;margin-top:30px}
 footer .t{font:500 italic 28px "Cormorant Garamond",serif;color:var(--gold2)}
@@ -133,13 +134,20 @@ function fromCSV(rows){
   const label=(DAYS[day]||"")+(m?`, ${+m[1]} ${MONTHS[+m[2]-1]}`:"");
   return {label,sections:order.map(s=>[s,by[s]]),lunches,lunchOk:lunchDay&&lunchDay===day};
 }
+// Постоянные гарниры дорогого бизнес-ланча (№2, 450 ₽) — не зависят от таблицы.
+const FIXED_SIDES_2=["Гречка в ассортименте","Рис в ассортименте","Макароны в ассортименте","Овощи в ассортименте","Картофель в ассортименте"];
+const isLunch2=l=>/2/.test(l.title||"")||/450/.test(l.price||"");
 function render(D){
   document.getElementById("date").textContent=D.label||"";
-  const L=D.lunches&&D.lunches.length?D.lunches:[{title:"Бизнес-ланч 1",price:"380 ₽",parts:{}},{title:"Бизнес-ланч 2",price:"450 ₽",parts:{}}];
+  const L=(D.lunches&&D.lunches.length?D.lunches:[{title:"Бизнес-ланч 1",price:"380 ₽",parts:{}},{title:"Бизнес-ланч 2",price:"450 ₽",parts:{}}]).map(l=>{
+    if(!isLunch2(l))return l;
+    const parts={...l.parts};delete parts["Гарнир"];delete parts["Гарниры"];parts["Гарнир"]=FIXED_SIDES_2;
+    return {...l,parts,comp:(l.comp||"").replace(/\d+\s*гарнир\S*/,FIXED_SIDES_2.length+" гарниров")};
+  });
   const ok=D.lunchOk&&L.some(l=>Object.keys(l.parts).length);
   document.getElementById("biz").innerHTML=`<h2>Бизнес-ланч</h2>`+(ok
-    ? L.map(l=>`<div class="lunch"><div class="lh"><b>${esc(l.title.replace("Бизнес-ланч","№"))}</b><strong>${esc(l.price)}</strong></div><div class="lc">${esc(l.comp)}</div><dl class="lg">${Object.entries(l.parts).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(" · ")}</dd>`).join("")}</dl></div>`).join("")
-    : `<div class="bizrow">${L.slice(0,2).map((l,i)=>`<div>№ ${i+1}<strong>${esc(l.price)}</strong></div>`).join("<i></i>")}</div><p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p>`);
+    ? L.map(l=>`<div class="lunch"><div class="lh"><b>${esc(l.title.replace("Бизнес-ланч","№"))}</b><strong>${esc(l.price)}</strong></div><div class="lc">${esc(l.comp)}</div><dl class="lg">${Object.entries(l.parts).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(v===FIXED_SIDES_2?"<br>":" · ")}</dd>`).join("")}</dl></div>`).join("")
+    : `<div class="bizrow">${L.slice(0,2).map((l,i)=>`<div>№ ${i+1}<strong>${esc(l.price)}</strong></div>`).join("<i></i>")}</div><p>Салат, суп, горячее и гарнир на выбор · состав уточняйте на кассе</p><div class="lunch fx"><div class="lh"><b>№ 2 — гарнир на выбор</b></div><dl class="lg"><dt>Гарнир</dt><dd>${FIXED_SIDES_2.map(esc).join("<br>")}</dd></dl></div>`);
   document.getElementById("menu").innerHTML=D.sections.map(([t,items])=>`<section><h3>${esc(t)}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${esc(n)}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${esc(p)} ₽</span>`}</div><div class="sub"><span class="ds">${esc(d)}</span><span class="wt">${esc(w)}</span></div></div>`).join("")}</section>`).join("");
   drawBg();
 }
