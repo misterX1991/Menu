@@ -63,13 +63,20 @@ h3::before,h3::after{content:"";flex:1;height:1px;background:var(--line)}
 .blh b{font:600 24px/1 Manrope,sans-serif;color:var(--gold2)}
 .blh strong{font:600 28px/1 Manrope,sans-serif;color:#fff;white-space:nowrap;border:1px solid var(--line);padding:8px 12px;background:rgba(18,24,32,.6)}
 .blc{padding:12px 20px 0;font:500 13px Manrope;color:var(--mut)}
-.blb{padding:4px 20px 14px}
-.blg{padding:11px 0 10px;border-bottom:1px dashed rgba(242,236,224,.1)}
+.blb{padding:6px 20px 18px}
+.blg{padding:14px 0 12px;border-bottom:1px solid rgba(200,163,90,.14)}
 .blg:last-child{border-bottom:0}
-.blg span{display:block;font:600 11px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.blg>span{display:block;font:600 11px Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.blg>span em{font:500 italic 15px "Cormorant Garamond",serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
 .blg ul{list-style:none;margin:0;padding:0}
-.blg li{position:relative;padding-left:16px;font:500 16px/1.5 Manrope,sans-serif;color:var(--ivory)}
-.blg li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;transform:rotate(45deg);border:1px solid var(--gold)}
+.blg li b{font-weight:500}
+.blg li{display:flex;align-items:center;gap:10px;font:500 16px/1.35 Manrope,sans-serif;color:var(--ivory)}
+.blg li+li{margin-top:9px}
+.star{width:13px;height:13px;flex:none;fill:var(--gold)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(200,163,90,.3);background:rgba(18,24,32,.55)}
+.chip b{font:500 15px/1.2 Manrope,sans-serif;color:var(--ivory)}
+.chip:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
 .blq{padding:12px 20px 2px;font:500 italic 18px/1.35 "Cormorant Garamond",serif;color:#c9c2b5}
 footer{text-align:center;margin-top:30px}
 footer .t{font:500 italic 28px "Cormorant Garamond",serif;color:var(--gold2)}
@@ -137,6 +144,7 @@ function fromCSV(rows){
 }
 // Постоянные гарниры дорогого бизнес-ланча (№2, 450 ₽) — не зависят от таблицы.
 const FIXED_SIDES_2=["Гречка в ассортименте","Рис в ассортименте","Макароны в ассортименте","Овощи в ассортименте","Картофель в ассортименте"];
+const STAR=`<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L12 16.9l-5.7 3.4 1.5-6.6-5.1-4.4 6.7-.6z"/></svg>`;
 const isLunch2=l=>/2/.test(l.title||"")||/450/.test(l.price||"");
 function render(D){
   document.getElementById("date").textContent=D.label||"";
@@ -148,7 +156,12 @@ function render(D){
   const ok=D.lunchOk&&L.some(l=>Object.keys(l.parts).length);
   const PL={"Салат":"Салаты","Суп":"Супы","Горячее":"Горячее","Гарнир":"Гарниры"};
   const card=(l,i)=>{const n2=isLunch2(l);const parts=ok?l.parts:(n2?{"Гарнир":FIXED_SIDES_2}:{});
-    const groups=Object.entries(parts).map(([k,v])=>`<div class="blg"><span>${esc(v.length>1?(PL[k]||k):k)}</span><ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    const groups=Object.entries(parts).map(([k,v])=>{
+      if(v===FIXED_SIDES_2){
+        return `<div class="blg sides"><span>Гарниры <em>в ассортименте</em></span><div class="chips">${v.map(x=>`<div class="chip">${STAR}<b>${esc(x.replace(/\s*в ассортименте/i,""))}</b></div>`).join("")}</div></div>`;
+      }
+      return `<div class="blg"><span>${esc(v.length>1?(PL[k]||k):k)}</span><ul>${v.map(x=>`<li>${STAR}<b>${esc(x)}</b></li>`).join("")}</ul></div>`;
+    }).join("");
     return `<div class="bl"><div class="blh"><div><span class="bln">Бизнес-ланч</span><b>№ ${i+1}</b></div><strong>${esc(l.price)}</strong></div>${ok&&l.comp?`<div class="blc">${esc(l.comp)}</div>`:""}${ok?"":`<div class="blq">${n2?"Салаты, супы и горячее уточняйте на кассе":"Состав уточняйте на кассе"}</div>`}${groups?`<div class="blb">${groups}</div>`:`<div class="blb"></div>`}</div>`;};
   document.getElementById("biz").innerHTML=`<h3>Бизнес-ланч</h3><div class="bsub">Салат, суп, горячее и гарнир на выбор</div>`+L.slice(0,2).map(card).join("");
   document.getElementById("menu").innerHTML=D.sections.map(([t,items])=>`<section><h3>${esc(t)}</h3>${items.map(([n,w,p,d])=>`<div class="it"><div class="row"><span class="nm">${esc(n)}</span><span class="dots"></span>${p==null?'<span class="pr q">на кассе</span>':`<span class="pr">${esc(p)} ₽</span>`}</div><div class="sub"><span class="ds">${esc(d)}</span><span class="wt">${esc(w)}</span></div></div>`).join("")}</section>`).join("");
